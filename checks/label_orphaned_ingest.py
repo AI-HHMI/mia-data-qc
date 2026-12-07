@@ -9,8 +9,17 @@ from real on-disk names -- not a board path field (those can be stale; see
 of `source_Image_Path`, which turned out to resolve every case that
 `source_Image_Path`-based matching previously missed).
 
-Four distinct outcomes, flagged separately so each can be handled differently:
-- `untracked_label` (error): a real label with no issue at all referencing it.
+Six distinct outcomes, flagged separately so each can be handled differently:
+- `untracked_label` (error): a real label with no issue at all referencing it,
+  at any status.
+- `issue_status_lag` (warning): a real label whose title exact-matches a
+  real issue, but that issue isn't at a terminal/ingested status yet (e.g.
+  still "Proofreading") even though the data already exists on disk -- the
+  work is tracked, just not closed out. See Dec 7 2026 below.
+- `snapshot_tracked_by_umbrella` (warning): an informal/interim label under a
+  dataset whose whole round is hand-confirmed tracked by one freeform-titled
+  issue (`UMBRELLA_ISSUE_REGISTRY`), named by issue number -- disappears on
+  its own once that issue reaches a terminal status. See Dec 7 2026 below.
 - `untracked_snapshot` (warning): a real label matching an informal-snapshot
   naming pattern -- `{...}snap(shot)?_MMDDYYYY` at the end of the name, an
   optional model/tool token (e.g. `LSD`, `cellpose`) and either spelling of
@@ -60,6 +69,20 @@ team intent in both cases, not a real tracking gap. Also reused
 mechanism) for the same 10 `example_annotations_Thayer` pre-convention
 labels -- same reasoning, informational not error.
 
+Dec 7 2026: a real misclassification found and fixed -- a label whose title
+exact-matches a *real* mia_annotation issue, just one not yet at a terminal
+status (e.g. still "Proofreading"), was reported as `untracked_label` with
+the literal text "no mia_annotation issue references this label" -- false,
+since an issue clearly does (`manual_gt-neuron-final` on
+`FlyID49-2ndgel-DUP-BIS-40XW005-20260625`, issue #1138, Status: Proofreading,
+even though the `-final`-named label already exists on disk). `terminal_titles`
+only ever indexed terminal-status issues, so any exact-title match at a
+non-terminal status fell through to the same bucket as a label with no issue
+at all. Fixed by also indexing *every* real issue title (any status) and
+checking it first: an exact-title, non-terminal match is now
+`issue_status_lag` (warning, not error -- the work is tracked, just not
+closed out yet) instead of `untracked_label`.
+
 Oct 22 2026: an informal-snapshot/legacy-named label is now excluded
 entirely (not even `untracked_snapshot`) if a `-final`-named sibling in the
 same crop covers the *same real physical region* (`common.zarr_meta.
@@ -90,10 +113,32 @@ CHECK_NAME = "label_orphaned_ingest"
 TERMINAL_STATUSES = {
     "manual_gt_ingested", "public_gt_ingested", "proofread_ingested", "auto_pred_ingested",
 }
-_SNAPSHOT_RE = re.compile(r"[-_](?:[A-Za-z0-9]+_)*snap(?:shot)?_\d{8}$")
+_SNAPSHOT_RE = re.compile(r"[-_](?:[A-Za-z0-9]+_)*snap(?:shot)?_\d{8}(?:_half\w+)?$")
 _ASSESSMENT_RE = re.compile(r"[-_]assessment_\w+$")
 _CROP_TOKEN_RE = re.compile(r"crop-\d{3}")
 _FINAL_RE = re.compile(r"-final$")
+
+# Dec 7 2026: some multi-week proofreading rounds are tracked by one
+# freeform-titled "umbrella" issue covering the whole round (e.g. "LICONN
+# Cortex - LSD Prediction Proofreading") instead of a title matching this
+# check's canonical {dataset}_{crop}_{label} convention -- there's no
+# reliable way to derive that link from the issue's own title/body text
+# automatically, so this is a small hand-maintained registry instead of a
+# guess: add an entry here once a dataset's whole round has been manually
+# confirmed tracked by one issue (DG/Hippocampus/Cortex confirmed Dec 7 2026
+# while investigating this exact report), and every informal/interim label
+# under that dataset is reported as `snapshot_tracked_by_umbrella` (naming
+# the real issue number) instead of the blanket "no action needed" -- still
+# visible on every report (deliberately not suppressed: Diyi wants to
+# periodically reopen the named issue and manually confirm whether the
+# round has actually closed out), just no longer misleadingly worded as
+# untracked. Every future untracked_snapshot finding should get the same
+# one-time investigation, then an entry added here.
+UMBRELLA_ISSUE_REGISTRY = {
+    "exm-mouse-liconn-DG-20250809_ExPID19-02_2ndGel_C5_Atto488_40XW_002": 33,
+    "exm-mouse-liconn-hippocampus-202507013_ExPID10-02_2percentAA_S2_Atto488_40XW_004": 34,
+    "exm-mouse-liconn-cortex-20250822_ExPID09_2ndGel_30percentSucrose-Glycerol_40XW_003": 35,
+}
 
 
 def _has_matching_final(label_dir: Path) -> bool:
@@ -174,7 +219,8 @@ def check_issues(terminal_items: list, canonical: dict, root: Path):
     return findings, format_mismatch_keys
 
 
-def check_labels(canonical: dict, terminal_titles: set, format_mismatch_keys: set, root: Path):
+def check_labels(canonical: dict, terminal_titles: set, format_mismatch_keys: set, root: Path,
+                  all_titles: dict, items_by_number: dict):
     """Forward direction: every real label should have a tracking issue."""
     findings = []
     for title, label_dir in canonical.items():
@@ -191,7 +237,36 @@ def check_labels(canonical: dict, terminal_titles: set, format_mismatch_keys: se
         is_informal = _SNAPSHOT_RE.search(title) or _ASSESSMENT_RE.search(title) or is_legacy
         if is_informal and _has_matching_final(label_dir):
             continue  # a -final sibling already covers this exact region -- genuinely done, not even worth a warning
-        if is_informal:
+
+        umbrella_number = UMBRELLA_ISSUE_REGISTRY.get(dataset_name)
+        umbrella_item = items_by_number.get(umbrella_number) if umbrella_number else None
+        if is_informal and umbrella_item is not None:
+            if umbrella_item.get("status") in TERMINAL_STATUSES:
+                continue  # the umbrella round itself is now closed out -- this interim label is done, not worth listing
+            findings.append({
+                "check": CHECK_NAME, "dataset": dataset_name, "path": rel,
+                "field": "snapshot_tracked_by_umbrella",
+                "actual": f'part of the round tracked by mia_annotation issue #{umbrella_number} '
+                          f'(status "{umbrella_item.get("status", "")}")',
+                "expected": "resolved automatically once issue #{} reaches a terminal status".format(umbrella_number),
+                "severity": "warning",
+                "suggested_fix": f"check issue #{umbrella_number} to confirm whether this round has actually closed out",
+            })
+            continue
+
+        non_terminal = all_titles.get(title)
+        if non_terminal is not None:
+            url = non_terminal.get("content", {}).get("url", "")
+            status = non_terminal.get("status", "")
+            findings.append({
+                "check": CHECK_NAME, "dataset": dataset_name, "path": rel,
+                "field": "issue_status_lag",
+                "actual": f'mia_annotation issue {url} tracks this label but is at status "{status}", not yet terminal',
+                "expected": "issue status moved to the matching terminal (*_ingested) status once ingestion is actually complete",
+                "severity": "warning",
+                "suggested_fix": "if this label's work is genuinely done, update the issue's board status to the matching terminal status; otherwise no action needed yet",
+            })
+        elif is_informal:
             findings.append({
                 "check": CHECK_NAME, "dataset": dataset_name, "path": rel,
                 "field": "untracked_snapshot",
@@ -226,9 +301,22 @@ def main():
     items = fetch_project_items(MIA_ANNOTATION_PROJECT["owner"], MIA_ANNOTATION_PROJECT["number"])
     terminal_items = [i for i in items if i.get("status") in TERMINAL_STATUSES]
     terminal_titles = {i.get("title") for i in terminal_items}
+    # Every real issue's title, any status -- lets check_labels() tell "no
+    # issue at all" (untracked_label) apart from "a real issue exists, just
+    # not terminal yet" (issue_status_lag). First-seen wins on a duplicate
+    # title (not expected in practice).
+    all_titles = {}
+    items_by_number = {}
+    for i in items:
+        t = i.get("title")
+        if t and t not in all_titles:
+            all_titles[t] = i
+        n = i.get("content", {}).get("number")
+        if n is not None and n not in items_by_number:
+            items_by_number[n] = i
 
     issue_findings, format_mismatch_keys = check_issues(terminal_items, canonical, root)
-    label_findings = check_labels(canonical, terminal_titles, format_mismatch_keys, root)
+    label_findings = check_labels(canonical, terminal_titles, format_mismatch_keys, root, all_titles, items_by_number)
     findings = issue_findings + label_findings
 
     run_date = datetime.date.today().isoformat()
