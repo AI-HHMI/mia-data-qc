@@ -143,6 +143,7 @@ UMBRELLA_ISSUE_REGISTRY = {
     "exm-drosophila-flyliconn-matt-PPS-261015-002-OpticLobe-30x": 1141,
     "exm-drosophila-flyliconn-matt-phDye20-Gel12-OpticLobe-32x": 1129,
     "exm-drosophila-rubinlab-Valentina-iSIM-Hari-101626": 31,
+    "exm-drosophila-flyliconn-FlyID49-2ndgel-BIS-40XW002-20260625": 26,
 }
 
 
