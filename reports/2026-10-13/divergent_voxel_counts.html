@@ -21,10 +21,14 @@ header.site .wrap { padding:16px 24px; display:flex; align-items:center; justify
 header.site .brand { font-weight:700; font-size:15px; letter-spacing:-.01em; }
 header.site nav a { margin-left:16px; color:var(--muted); font-size:13px; }
 header.site nav a:hover { color:var(--accent); }
+header.site nav .updated { color:var(--muted); font-size:13px; }
 main.wrap { padding-bottom:56px; }
 .nav-back { margin-bottom:14px; display:inline-block; font-size:13px; }
 h1 { margin:0 0 4px; font-size:24px; font-weight:700; letter-spacing:-.02em; }
 .sub { color:var(--muted); margin:0 0 24px; max-width:70ch; }
+.cat-heading { margin:28px 0 10px; font-size:13px; font-weight:700; text-transform:uppercase;
+  letter-spacing:.04em; color:var(--muted); }
+.cat-heading:first-of-type { margin-top:4px; }
 .summary { display:flex; gap:10px; margin-bottom:20px; }
 .stat { background:var(--card); border:1px solid var(--line); border-radius:10px;
   padding:10px 16px; box-shadow:var(--shadow); }
@@ -53,9 +57,6 @@ a.tile:hover { border-color:var(--accent); text-decoration:none; }
 a.tile .name { font-weight:650; font-size:14.5px; overflow-wrap:anywhere; }
 a.tile .desc { color:var(--muted); font-size:12.5px; overflow-wrap:anywhere; }
 a.tile .badge { align-self:flex-start; }
-.tabs a.tile.on { border-color:var(--accent); background:var(--accent-soft); box-shadow:0 0 0 1px var(--accent); }
-.panel[hidden] { display:none; }
-.panel h2 { margin:0 0 4px; font-size:18px; }
 .empty { color:var(--muted); padding:16px; }
 footer.site { color:var(--muted); font-size:12px; padding:24px 0 40px; text-align:center; }
 </style></head>
@@ -67,14 +68,13 @@ footer.site { color:var(--muted); font-size:12px; padding:24px 0 40px; text-alig
 <main class="wrap">
 <a class="nav-back" href="index.html">&larr; 2026-10-13</a>
 <h1>divergent_voxel_counts</h1>
-<p class="sub">Two labels of the same class on the same crop have non-zero voxel counts within 10x of each other.</p>
+<p class="sub">Two different versions of the same labeled region (e.g. a manual annotation vs. an automated one) have wildly different amounts of annotated data -- worth a second look.</p>
 <div class="summary"><div class="stat error"><div class="n">2</div><div class="l">error</div></div></div>
 <div class="card scroll">
 <table class="sortable"><thead><tr><th>Dataset</th><th>Path</th><th>Field</th><th>Actual</th>
 <th>Expected</th><th>Severity</th><th>Suggested fix</th></tr></thead>
 <tbody>
-<tr><td>exm-mouse-liconn-ExPID82-1</td><td>exm-mouse-liconn-ExPID82-1/crop-002_sub.zarr/labels (cell)</td><td>divergent_voxel_count</td><td>manual_gt-cell-agglom-JJ-paintera=4844998, proofread-cell-agglom-dense-v20240123=4574938325</td><td>non-zero voxel counts within 10.0x of each other</td><td><span class="chip error">error</span></td><td>verify both labels annotate the same region -- a wrong source file/region substitution is a known real cause</td></tr>
-<tr><td>exm-mouse-liconn-ExPID82-1</td><td>exm-mouse-liconn-ExPID82-1/crop-002_sub.zarr/labels (cell)</td><td>divergent_voxel_count</td><td>manual_gt-cell-agglom-JJ-paintera=4844998, proofread-cell-agglom-v20240123=4574938325</td><td>non-zero voxel counts within 10.0x of each other</td><td><span class="chip error">error</span></td><td>verify both labels annotate the same region -- a wrong source file/region substitution is a known real cause</td></tr>
+<tr><td>exm-mouse-liconn-ExPID82-1</td><td><details><summary>2 findings across 2 type(s)</summary><div class="scroll"><table class="sortable"><thead><tr><th>Dataset</th><th>Path</th><th>Field</th><th>Actual</th><th>Expected</th><th>Severity</th><th>Suggested fix</th></tr></thead><tbody><tr><td>exm-mouse-liconn-ExPID82-1</td><td><a href="https://fileglancer.int.janelia.org/browse/groups_miaai_miaai/lmd-v0.0.1/data/exm-mouse-liconn-ExPID82-1/crop-002_sub.zarr/labels" target="_blank" rel="noopener">exm-mouse-liconn-ExPID82-1/crop-002_sub.zarr/labels (cell)</a></td><td>divergent_voxel_count</td><td>manual_gt-cell-agglom-JJ-paintera=4844998, proofread-cell-agglom-dense-v20240123=4574938325</td><td>non-zero voxel counts within 10.0x of each other</td><td><span class="chip error">error</span></td><td>verify both labels annotate the same region -- a wrong source file/region substitution is a known real cause</td></tr><tr><td>exm-mouse-liconn-ExPID82-1</td><td><a href="https://fileglancer.int.janelia.org/browse/groups_miaai_miaai/lmd-v0.0.1/data/exm-mouse-liconn-ExPID82-1/crop-002_sub.zarr/labels" target="_blank" rel="noopener">exm-mouse-liconn-ExPID82-1/crop-002_sub.zarr/labels (cell)</a></td><td>divergent_voxel_count</td><td>manual_gt-cell-agglom-JJ-paintera=4844998, proofread-cell-agglom-v20240123=4574938325</td><td>non-zero voxel counts within 10.0x of each other</td><td><span class="chip error">error</span></td><td>verify both labels annotate the same region -- a wrong source file/region substitution is a known real cause</td></tr></tbody></table></div></details></td><td>2 distinct finding type(s)</td><td>see details below</td><td>see details below</td><td><span class="chip error">error</span></td><td>see details below</td></tr>
 </tbody></table></div>
 </main>
 <footer class="site">mia-data-qc &middot; automated QC for the LMD corpus</footer>

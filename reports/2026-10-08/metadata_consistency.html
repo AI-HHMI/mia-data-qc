@@ -21,10 +21,14 @@ header.site .wrap { padding:16px 24px; display:flex; align-items:center; justify
 header.site .brand { font-weight:700; font-size:15px; letter-spacing:-.01em; }
 header.site nav a { margin-left:16px; color:var(--muted); font-size:13px; }
 header.site nav a:hover { color:var(--accent); }
+header.site nav .updated { color:var(--muted); font-size:13px; }
 main.wrap { padding-bottom:56px; }
 .nav-back { margin-bottom:14px; display:inline-block; font-size:13px; }
 h1 { margin:0 0 4px; font-size:24px; font-weight:700; letter-spacing:-.02em; }
 .sub { color:var(--muted); margin:0 0 24px; max-width:70ch; }
+.cat-heading { margin:28px 0 10px; font-size:13px; font-weight:700; text-transform:uppercase;
+  letter-spacing:.04em; color:var(--muted); }
+.cat-heading:first-of-type { margin-top:4px; }
 .summary { display:flex; gap:10px; margin-bottom:20px; }
 .stat { background:var(--card); border:1px solid var(--line); border-radius:10px;
   padding:10px 16px; box-shadow:var(--shadow); }
@@ -53,9 +57,6 @@ a.tile:hover { border-color:var(--accent); text-decoration:none; }
 a.tile .name { font-weight:650; font-size:14.5px; overflow-wrap:anywhere; }
 a.tile .desc { color:var(--muted); font-size:12.5px; overflow-wrap:anywhere; }
 a.tile .badge { align-self:flex-start; }
-.tabs a.tile.on { border-color:var(--accent); background:var(--accent-soft); box-shadow:0 0 0 1px var(--accent); }
-.panel[hidden] { display:none; }
-.panel h2 { margin:0 0 4px; font-size:18px; }
 .empty { color:var(--muted); padding:16px; }
 footer.site { color:var(--muted); font-size:12px; padding:24px 0 40px; text-align:center; }
 </style></head>
@@ -73,8 +74,7 @@ footer.site { color:var(--muted); font-size:12px; padding:24px 0 40px; text-alig
 <table class="sortable"><thead><tr><th>Dataset</th><th>Path</th><th>Field</th><th>Actual</th>
 <th>Expected</th><th>Severity</th><th>Suggested fix</th></tr></thead>
 <tbody>
-<tr><td>em-human-H01-cortex</td><td>em-human-H01-cortex/crop-001.zarr/labels/auto_pred-cells-c2_seg</td><td>label_class_mismatch</td><td>dir=&#x27;cells&#x27; vs metadata=&#x27;cell&#x27;</td><td>directory name and stored metadata agree</td><td><span class="chip error">error</span></td><td>determine which is correct and fix the other (don&#x27;t assume either side)</td></tr>
-<tr><td>em-human-H01-cortex</td><td>em-human-H01-cortex/crop-001.zarr/labels/auto_pred-cells-c3_seg</td><td>label_class_mismatch</td><td>dir=&#x27;cells&#x27; vs metadata=&#x27;cell&#x27;</td><td>directory name and stored metadata agree</td><td><span class="chip error">error</span></td><td>determine which is correct and fix the other (don&#x27;t assume either side)</td></tr>
+<tr><td>em-human-H01-cortex</td><td><details><summary>2 paths under <a href="https://fileglancer.int.janelia.org/browse/groups_miaai_miaai/lmd-v0.0.1/data/em-human-H01-cortex/crop-001.zarr/labels" target="_blank" rel="noopener"><code>em-human-H01-cortex/crop-001.zarr/labels</code></a></summary><ul><li><a href="https://fileglancer.int.janelia.org/browse/groups_miaai_miaai/lmd-v0.0.1/data/em-human-H01-cortex/crop-001.zarr/labels/auto_pred-cells-c2_seg" target="_blank" rel="noopener">em-human-H01-cortex/crop-001.zarr/labels/auto_pred-cells-c2_seg</a></li><li><a href="https://fileglancer.int.janelia.org/browse/groups_miaai_miaai/lmd-v0.0.1/data/em-human-H01-cortex/crop-001.zarr/labels/auto_pred-cells-c3_seg" target="_blank" rel="noopener">em-human-H01-cortex/crop-001.zarr/labels/auto_pred-cells-c3_seg</a></li></ul></details></td><td>label_class_mismatch</td><td>dir=&#x27;cells&#x27; vs metadata=&#x27;cell&#x27;</td><td>directory name and stored metadata agree</td><td><span class="chip error">error</span></td><td>determine which is correct and fix the other (don&#x27;t assume either side)</td></tr>
 </tbody></table></div>
 </main>
 <footer class="site">mia-data-qc &middot; automated QC for the LMD corpus</footer>

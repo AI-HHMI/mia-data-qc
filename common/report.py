@@ -275,22 +275,91 @@ def _row_html(dataset: str, path_html: str, field: str, actual: str, expected: s
     )
 
 
-# A table row collapses a group of findings into one when 3+ share an
-# identical "story" (same dataset/field/actual/expected, differing only by
-# path and possibly the fix text -- e.g. ownership_permissions bakes the
-# literal path into its own suggested_fix, so that's never part of the group
-# key) -- e.g. 557 ownership_permissions findings that are really just 4
-# distinct incidents. This is purely a rendering choice: the underlying
-# JSON stays one entry per real violation, every path is still listed (in
-# the row's expandable detail, each linked to Fileglancer), and a check's
-# own scan logic is completely unaffected -- it still finds and records
-# everything.
+# Within one (dataset, field, actual, expected) reason-group, 3+ members
+# collapse their paths into one row (differing only by path and possibly the
+# fix text -- e.g. ownership_permissions bakes the literal path into its own
+# suggested_fix, so that's never part of the group key) -- e.g. 557
+# ownership_permissions findings that are really just 4 distinct incidents.
+# This is purely a rendering choice: the underlying JSON stays one entry per
+# real violation, every path is still listed (in the row's expandable
+# detail, each linked to Fileglancer), and a check's own scan logic is
+# completely unaffected -- it still finds and records everything.
 _GROUP_MIN_SIZE = 3
+
+
+def _reason_groups(findings: list[dict]) -> list[tuple[tuple[str, str, str], list[dict]]]:
+    """[((field, actual, expected), [finding, ...]), ...], preserving
+    first-seen order -- the within-dataset grouping dimension.
+    """
+    groups = {}
+    order = []
+    for f in findings:
+        key = (str(f.get("field", "")), str(f.get("actual", "")), str(f.get("expected", "")))
+        if key not in groups:
+            groups[key] = []
+            order.append(key)
+        groups[key].append(f)
+    return [(key, groups[key]) for key in order]
+
+
+def _collapse_paths_row(dataset: str, field: str, actual: str, expected: str, members: list[dict]) -> str:
+    """One row for a reason-group with 2+ members -- every path nested in an
+    expandable <details> list instead of repeating the row per path.
+    """
+    severity = str(members[0].get("severity", "error"))
+    fixes = {str(m.get("suggested_fix", "")) for m in members}
+    paths = [str(m.get("path", "")) for m in members]
+    try:
+        common = os.path.commonpath(paths)
+    except ValueError:
+        common = dataset
+    if len(fixes) == 1:
+        fix = next(iter(fixes))
+        items = "".join(f"<li>{_fileglancer_link(p, html.escape(p))}</li>" for p in paths)
+    else:
+        fix = f"{len(fixes)} different fixes -- see each path below"
+        items = "".join(
+            f"<li>{_fileglancer_link(p, html.escape(p))} &mdash; "
+            f"{html.escape(str(m.get('suggested_fix', '')))}</li>"
+            for p, m in zip(paths, members)
+        )
+    common_link = _fileglancer_link(common, f"<code>{html.escape(common)}</code>")
+    path_html = (
+        f'<details><summary>{len(members)} paths under {common_link}</summary>'
+        f'<ul>{items}</ul></details>'
+    )
+    return _row_html(dataset, path_html, field, actual, expected, severity, fix)
+
+
+def _render_reason_group_rows(dataset: str, field: str, actual: str, expected: str, members: list[dict]) -> list[str]:
+    """Row(s) for one (dataset, field, actual, expected) reason-group -- 3+
+    members collapse into a single path-nested row (see
+    `_collapse_paths_row`), otherwise one flat row per member.
+    """
+    if len(members) >= _GROUP_MIN_SIZE:
+        return [_collapse_paths_row(dataset, field, actual, expected, members)]
+    rows = []
+    for m in members:
+        path_str = str(m.get("path", ""))
+        path_html = _fileglancer_link(path_str, html.escape(path_str))
+        rows.append(_row_html(
+            dataset, path_html, field, actual, expected,
+            str(m.get("severity", "error")), str(m.get("suggested_fix", "")),
+        ))
+    return rows
 
 
 def _render_check_section(check_name: str, findings: list[dict]) -> str:
     """The summary stats + table for one check -- shared by the standalone
     per-check page and the tabbed panel embedded in the date index.
+
+    Findings are grouped by dataset first, then by reason (field/actual/
+    expected) within it -- a dataset with 2+ findings always collapses into
+    one expandable row (even just 2 sharing one reason, or 2+ *different*
+    reasons on the same dataset), since those are always "the same dataset,
+    different labels," not independent incidents worth separate top-level
+    rows (Diyi, Dec 7 2026). A dataset with exactly one finding stays a
+    plain flat row -- nesting a single row buys nothing.
     """
     counts = collections.Counter(f.get("severity", "error") for f in findings)
     summary = "".join(
@@ -299,55 +368,44 @@ def _render_check_section(check_name: str, findings: list[dict]) -> str:
     ) or '<div class="stat"><div class="n">0</div><div class="l">findings</div></div>'
 
     if findings:
-        groups = {}
+        by_dataset = {}
         order = []
         for f in findings:
-            key = (
-                str(f.get("dataset", "")), str(f.get("field", "")),
-                str(f.get("actual", "")), str(f.get("expected", "")),
-            )
-            if key not in groups:
-                groups[key] = []
-                order.append(key)
-            groups[key].append(f)
+            ds = str(f.get("dataset", ""))
+            if ds not in by_dataset:
+                by_dataset[ds] = []
+                order.append(ds)
+            by_dataset[ds].append(f)
 
         row_htmls = []
-        for key in order:
-            dataset, field, actual, expected = key
-            members = groups[key]
-            severity = str(members[0].get("severity", "error"))
-            fixes = {str(m.get("suggested_fix", "")) for m in members}
+        for ds in order:
+            members = by_dataset[ds]
+            reason_groups = _reason_groups(members)
 
-            if len(members) >= _GROUP_MIN_SIZE:
-                paths = [str(m.get("path", "")) for m in members]
-                try:
-                    common = os.path.commonpath(paths)
-                except ValueError:
-                    common = dataset
-                if len(fixes) == 1:
-                    fix = next(iter(fixes))
-                    items = "".join(
-                        f"<li>{_fileglancer_link(p, html.escape(p))}</li>" for p in paths
-                    )
-                else:
-                    fix = f"{len(fixes)} different fixes -- see each path below"
-                    items = "".join(
-                        f"<li>{_fileglancer_link(p, html.escape(p))} &mdash; "
-                        f"{html.escape(str(m.get('suggested_fix', '')))}</li>"
-                        for p, m in zip(paths, members)
-                    )
-                common_link = _fileglancer_link(common, f"<code>{html.escape(common)}</code>")
-                path_html = (
-                    f'<details><summary>{len(members)} paths under {common_link}</summary>'
-                    f'<ul>{items}</ul></details>'
-                )
-                row_htmls.append(_row_html(dataset, path_html, field, actual, expected, severity, fix))
+            if len(members) == 1:
+                (field, actual, expected), group_members = reason_groups[0]
+                row_htmls.extend(_render_reason_group_rows(ds, field, actual, expected, group_members))
+            elif len(reason_groups) == 1:
+                (field, actual, expected), group_members = reason_groups[0]
+                row_htmls.append(_collapse_paths_row(ds, field, actual, expected, group_members))
             else:
-                for m in members:
-                    path_str = str(m.get("path", ""))
-                    path_html = _fileglancer_link(path_str, html.escape(path_str))
-                    fix = str(m.get("suggested_fix", ""))
-                    row_htmls.append(_row_html(dataset, path_html, field, actual, expected, severity, fix))
+                inner_rows = []
+                for (field, actual, expected), group_members in reason_groups:
+                    inner_rows.extend(_render_reason_group_rows(ds, field, actual, expected, group_members))
+                severity = "error" if any(str(m.get("severity", "error")) == "error" for m in members) else "warning"
+                inner_table = (
+                    '<table class="sortable"><thead><tr><th>Dataset</th><th>Path</th><th>Field</th>'
+                    '<th>Actual</th><th>Expected</th><th>Severity</th><th>Suggested fix</th></tr></thead>'
+                    f'<tbody>{"".join(inner_rows)}</tbody></table>'
+                )
+                path_html = (
+                    f'<details><summary>{len(members)} findings across {len(reason_groups)} type(s)</summary>'
+                    f'<div class="scroll">{inner_table}</div></details>'
+                )
+                row_htmls.append(_row_html(
+                    ds, path_html, f"{len(reason_groups)} distinct finding type(s)",
+                    "see details below", "see details below", severity, "see details below",
+                ))
 
         table = f"""<div class="card scroll">
 <table class="sortable"><thead><tr><th>Dataset</th><th>Path</th><th>Field</th><th>Actual</th>
