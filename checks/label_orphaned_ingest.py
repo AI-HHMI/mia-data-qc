@@ -106,13 +106,32 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common.github import fetch_project_items, MIA_ANNOTATION_PROJECT
 from common.report import write_check_report
 from common.vocab import NON_DATASET_DIRS
-from common.zarr_meta import group_exists, ranges_match, read_group_attrs, spatial_range
+from common.zarr_meta import group_exists, ranges_match, read_array_meta, read_group_attrs, spatial_range
 
 CHECK_NAME = "label_orphaned_ingest"
 
 TERMINAL_STATUSES = {
     "manual_gt_ingested", "public_gt_ingested", "proofread_ingested", "auto_pred_ingested",
 }
+# Same dtype rule as label_manifest_consistency.py's Nov 11 2026 exemption: a
+# float-typed array under labels/ is a reference image (e.g. a probability
+# map before thresholding), never meant to carry its own mia_annotation
+# issue -- OME-Zarr label pixels must be integers, so a float array was never
+# put in the labels manifest or tracked as a label in the first place. Real
+# case confirmed Dec 7 2026: `auto_pred-mitochondria-sam_vit_l_prob`
+# (FlyID49-2ndgel-BIS-40XW002) is explicitly documented, not orphaned --
+# mia_pretraining#334 explains it's Fengtong Du's pre-threshold SAM ViT-L
+# prediction, deliberately kept off the label list (and will never get a
+# dedicated issue, confirmed by Diyi) so a probability map listed there
+# doesn't break Neuroglancer/Fileglancer's segmentation-layer view.
+FLOAT_DTYPES = {"float32", "float64", "<f4", "<f8", ">f4", ">f8"}
+
+
+def _is_float_label(label_dir: Path) -> bool:
+    meta = read_array_meta(label_dir / "s0")
+    if meta is None:
+        return False
+    return meta.get("dtype") in FLOAT_DTYPES
 _SNAPSHOT_RE = re.compile(r"[-_](?:[A-Za-z0-9]+_)*snap(?:shot)?_\d{8}(?:_half\w+)?$")
 _ASSESSMENT_RE = re.compile(r"[-_]assessment_\w+$")
 _CROP_TOKEN_RE = re.compile(r"crop-\d{3}")
@@ -242,6 +261,8 @@ def check_labels(canonical: dict, terminal_titles: set, format_mismatch_keys: se
         dataset_name = label_dir.parents[2].name
         if (dataset_name, label_dir.name) in format_mismatch_keys:
             continue  # tracked, just under the old title format -- already reported on the issue side
+        if _is_float_label(label_dir):
+            continue  # a float reference image, never meant to carry its own issue -- see FLOAT_DTYPES above
 
         rel = str(label_dir.relative_to(root))
         attrs = read_group_attrs(label_dir)

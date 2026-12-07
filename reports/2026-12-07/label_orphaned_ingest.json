@@ -15,16 +15,6 @@
     {
       "check": "label_orphaned_ingest",
       "dataset": "exm-drosophila-flyliconn-FlyID49-2ndgel-BIS-40XW002-20260625",
-      "path": "exm-drosophila-flyliconn-FlyID49-2ndgel-BIS-40XW002-20260625/crop-001_fullvol.zarr/labels/auto_pred-mitochondria-sam_vit_l_prob",
-      "field": "untracked_label",
-      "actual": "no mia_annotation issue references this label",
-      "expected": "a mia_annotation issue tracking this label",
-      "severity": "error",
-      "suggested_fix": "create a mia_annotation issue for this label (not automated -- flag only)"
-    },
-    {
-      "check": "label_orphaned_ingest",
-      "dataset": "exm-drosophila-flyliconn-FlyID49-2ndgel-BIS-40XW002-20260625",
       "path": "exm-drosophila-flyliconn-FlyID49-2ndgel-BIS-40XW002-20260625/crop-001_fullvol.zarr/labels/manual_gt-cell-snap_11132026",
       "field": "snapshot_tracked_by_umbrella",
       "actual": "part of the round tracked by mia_annotation issue #26 (status \"On Hold\")",
