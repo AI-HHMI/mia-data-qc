@@ -267,6 +267,15 @@ def check_labels(canonical: dict, terminal_titles: set, format_mismatch_keys: se
 
         non_terminal = all_titles.get(title)
         if non_terminal is not None:
+            if _FINAL_RE.search(label_dir.name):
+                # A `-final`/`_postproofread`-named label is self-describing as
+                # done -- its own matched issue's current status can lag or get
+                # repurposed for a *later* round built on top of this already-
+                # finished label (e.g. manual_gt-neuron-final/#1138, still
+                # "Proofreading" because a follow-up proofreading pass was
+                # opened against it, not because the final itself is unfinished
+                # -- Diyi, Dec 7 2026), so it's not worth flagging here.
+                continue
             url = non_terminal.get("content", {}).get("url", "")
             status = non_terminal.get("status", "")
             findings.append({
