@@ -116,7 +116,7 @@ TERMINAL_STATUSES = {
 _SNAPSHOT_RE = re.compile(r"[-_](?:[A-Za-z0-9]+_)*snap(?:shot)?_\d{8}(?:_half\w+)?$")
 _ASSESSMENT_RE = re.compile(r"[-_]assessment_\w+$")
 _CROP_TOKEN_RE = re.compile(r"crop-\d{3}")
-_FINAL_RE = re.compile(r"-final$")
+_FINAL_RE = re.compile(r"(?:-final|_postproofread)$")
 
 # Dec 7 2026: some multi-week proofreading rounds are tracked by one
 # freeform-titled "umbrella" issue covering the whole round (e.g. "LICONN
@@ -138,18 +138,29 @@ UMBRELLA_ISSUE_REGISTRY = {
     "exm-mouse-liconn-DG-20250809_ExPID19-02_2ndGel_C5_Atto488_40XW_002": 33,
     "exm-mouse-liconn-hippocampus-202507013_ExPID10-02_2percentAA_S2_Atto488_40XW_004": 34,
     "exm-mouse-liconn-cortex-20250822_ExPID09_2ndGel_30percentSucrose-Glycerol_40XW_003": 35,
+    "exm-drosophila-flyliconn-FlyID26-20260221_2ndgel_S4_B1_40XW002": 1276,
+    "exm-drosophila-flyliconn-FlyID49-mirrorscope-central-20260702": 27,
+    "exm-drosophila-flyliconn-matt-PPS-261015-002-OpticLobe-30x": 1141,
+    "exm-drosophila-flyliconn-matt-phDye20-Gel12-OpticLobe-32x": 1129,
+    "exm-drosophila-rubinlab-Valentina-iSIM-Hari-101626": 31,
 }
 
 
 def _has_matching_final(label_dir: Path) -> bool:
-    """True if a `-final`-named sibling exists in the same crop covering the
-    *same real physical region* (not just the same crop) -- a dataset can
-    genuinely run two independent rounds over two different regions at once
-    (e.g. the legacy whole-crop manual_gt series, already closed out by its
-    own `-final`, alongside a brand new sub-region prediction/proofreading
-    round with no final yet); only a region-matching final means this
-    specific snapshot is truly done, not just "some final exists somewhere
-    in this crop."
+    """True if a `-final`- or `_postproofread`-named sibling exists in the
+    same crop covering the *same real physical region* (not just the same
+    crop) -- a dataset can genuinely run two independent rounds over two
+    different regions at once (e.g. the legacy whole-crop manual_gt series,
+    already closed out by its own `-final`, alongside a brand new sub-region
+    prediction/proofreading round with no final yet); only a region-matching
+    final means this specific snapshot is truly done, not just "some final
+    exists somewhere in this crop." `_postproofread` added Dec 7 2026: the
+    Betzig per-timepoint proofreading convention names its own completed
+    label `manual_gt-cell-tN_postproofread` instead of `-final` -- found
+    while investigating why `proofread-cell-t5_snapshot_11032026` still
+    showed as untracked even though issue #1134's own thread documents it
+    was superseded by `manual_gt-cell-t5_postproofread` (same 86 ids /
+    92,121,516 voxels) weeks ago.
     """
     this_range = spatial_range(label_dir)
     if this_range is None:

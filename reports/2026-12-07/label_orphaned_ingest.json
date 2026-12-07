@@ -6,11 +6,11 @@
       "check": "label_orphaned_ingest",
       "dataset": "exm-drosophila-flyliconn-FlyID26-20260221_2ndgel_S4_B1_40XW002",
       "path": "exm-drosophila-flyliconn-FlyID26-20260221_2ndgel_S4_B1_40XW002/crop-001.zarr/labels/auto_pred-mitochondria-SAM_snapshot_11202026",
-      "field": "untracked_snapshot",
-      "actual": "no mia_annotation issue references this label",
-      "expected": "expected for a superseded snapshot in a weekly-export series (informational)",
+      "field": "snapshot_tracked_by_umbrella",
+      "actual": "part of the round tracked by mia_annotation issue #1276 (status \"In Annotation\")",
+      "expected": "resolved automatically once issue #1276 reaches a terminal status",
       "severity": "warning",
-      "suggested_fix": "no action needed unless this snapshot should have its own issue"
+      "suggested_fix": "check issue #1276 to confirm whether this round has actually closed out"
     },
     {
       "check": "label_orphaned_ingest",
@@ -46,121 +46,121 @@
       "check": "label_orphaned_ingest",
       "dataset": "exm-drosophila-flyliconn-FlyID49-mirrorscope-central-20260702",
       "path": "exm-drosophila-flyliconn-FlyID49-mirrorscope-central-20260702/crop-001_central.zarr/labels/manual_gt-cell-snap_09042026",
-      "field": "untracked_snapshot",
-      "actual": "no mia_annotation issue references this label",
-      "expected": "expected for a superseded snapshot in a weekly-export series (informational)",
+      "field": "snapshot_tracked_by_umbrella",
+      "actual": "part of the round tracked by mia_annotation issue #27 (status \"On Hold\")",
+      "expected": "resolved automatically once issue #27 reaches a terminal status",
       "severity": "warning",
-      "suggested_fix": "no action needed unless this snapshot should have its own issue"
+      "suggested_fix": "check issue #27 to confirm whether this round has actually closed out"
     },
     {
       "check": "label_orphaned_ingest",
       "dataset": "exm-drosophila-flyliconn-FlyID49-mirrorscope-central-20260702",
       "path": "exm-drosophila-flyliconn-FlyID49-mirrorscope-central-20260702/crop-001_central.zarr/labels/manual_gt-cell-snap_09142026",
-      "field": "untracked_snapshot",
-      "actual": "no mia_annotation issue references this label",
-      "expected": "expected for a superseded snapshot in a weekly-export series (informational)",
+      "field": "snapshot_tracked_by_umbrella",
+      "actual": "part of the round tracked by mia_annotation issue #27 (status \"On Hold\")",
+      "expected": "resolved automatically once issue #27 reaches a terminal status",
       "severity": "warning",
-      "suggested_fix": "no action needed unless this snapshot should have its own issue"
+      "suggested_fix": "check issue #27 to confirm whether this round has actually closed out"
     },
     {
       "check": "label_orphaned_ingest",
       "dataset": "exm-drosophila-flyliconn-FlyID49-mirrorscope-central-20260702",
       "path": "exm-drosophila-flyliconn-FlyID49-mirrorscope-central-20260702/crop-001_central.zarr/labels/manual_gt-cell-snap_10022026",
-      "field": "untracked_snapshot",
-      "actual": "no mia_annotation issue references this label",
-      "expected": "expected for a superseded snapshot in a weekly-export series (informational)",
+      "field": "snapshot_tracked_by_umbrella",
+      "actual": "part of the round tracked by mia_annotation issue #27 (status \"On Hold\")",
+      "expected": "resolved automatically once issue #27 reaches a terminal status",
       "severity": "warning",
-      "suggested_fix": "no action needed unless this snapshot should have its own issue"
+      "suggested_fix": "check issue #27 to confirm whether this round has actually closed out"
     },
     {
       "check": "label_orphaned_ingest",
       "dataset": "exm-drosophila-flyliconn-matt-PPS-261015-002-OpticLobe-30x",
       "path": "exm-drosophila-flyliconn-matt-PPS-261015-002-OpticLobe-30x/crop-001_fullvol.zarr/labels/manual_gt-cell-snap_10302026",
-      "field": "untracked_snapshot",
-      "actual": "no mia_annotation issue references this label",
-      "expected": "expected for a superseded snapshot in a weekly-export series (informational)",
+      "field": "snapshot_tracked_by_umbrella",
+      "actual": "part of the round tracked by mia_annotation issue #1141 (status \"In Annotation\")",
+      "expected": "resolved automatically once issue #1141 reaches a terminal status",
       "severity": "warning",
-      "suggested_fix": "no action needed unless this snapshot should have its own issue"
+      "suggested_fix": "check issue #1141 to confirm whether this round has actually closed out"
     },
     {
       "check": "label_orphaned_ingest",
       "dataset": "exm-drosophila-flyliconn-matt-PPS-261015-002-OpticLobe-30x",
       "path": "exm-drosophila-flyliconn-matt-PPS-261015-002-OpticLobe-30x/crop-001_fullvol.zarr/labels/manual_gt-cell-snap_11132026",
-      "field": "untracked_snapshot",
-      "actual": "no mia_annotation issue references this label",
-      "expected": "expected for a superseded snapshot in a weekly-export series (informational)",
+      "field": "snapshot_tracked_by_umbrella",
+      "actual": "part of the round tracked by mia_annotation issue #1141 (status \"In Annotation\")",
+      "expected": "resolved automatically once issue #1141 reaches a terminal status",
       "severity": "warning",
-      "suggested_fix": "no action needed unless this snapshot should have its own issue"
+      "suggested_fix": "check issue #1141 to confirm whether this round has actually closed out"
     },
     {
       "check": "label_orphaned_ingest",
       "dataset": "exm-drosophila-flyliconn-matt-PPS-261015-002-OpticLobe-30x",
       "path": "exm-drosophila-flyliconn-matt-PPS-261015-002-OpticLobe-30x/crop-001_fullvol.zarr/labels/manual_gt-cell-snap_11202026",
-      "field": "untracked_snapshot",
-      "actual": "no mia_annotation issue references this label",
-      "expected": "expected for a superseded snapshot in a weekly-export series (informational)",
+      "field": "snapshot_tracked_by_umbrella",
+      "actual": "part of the round tracked by mia_annotation issue #1141 (status \"In Annotation\")",
+      "expected": "resolved automatically once issue #1141 reaches a terminal status",
       "severity": "warning",
-      "suggested_fix": "no action needed unless this snapshot should have its own issue"
+      "suggested_fix": "check issue #1141 to confirm whether this round has actually closed out"
     },
     {
       "check": "label_orphaned_ingest",
       "dataset": "exm-drosophila-flyliconn-matt-phDye20-Gel12-OpticLobe-32x",
       "path": "exm-drosophila-flyliconn-matt-phDye20-Gel12-OpticLobe-32x/crop-001_fullvol.zarr/labels/manual_gt-cell-snap_10162026",
-      "field": "untracked_snapshot",
-      "actual": "no mia_annotation issue references this label",
-      "expected": "expected for a superseded snapshot in a weekly-export series (informational)",
+      "field": "snapshot_tracked_by_umbrella",
+      "actual": "part of the round tracked by mia_annotation issue #1129 (status \"In Annotation\")",
+      "expected": "resolved automatically once issue #1129 reaches a terminal status",
       "severity": "warning",
-      "suggested_fix": "no action needed unless this snapshot should have its own issue"
+      "suggested_fix": "check issue #1129 to confirm whether this round has actually closed out"
     },
     {
       "check": "label_orphaned_ingest",
       "dataset": "exm-drosophila-flyliconn-matt-phDye20-Gel12-OpticLobe-32x",
       "path": "exm-drosophila-flyliconn-matt-phDye20-Gel12-OpticLobe-32x/crop-001_fullvol.zarr/labels/manual_gt-cell-snap_10302026",
-      "field": "untracked_snapshot",
-      "actual": "no mia_annotation issue references this label",
-      "expected": "expected for a superseded snapshot in a weekly-export series (informational)",
+      "field": "snapshot_tracked_by_umbrella",
+      "actual": "part of the round tracked by mia_annotation issue #1129 (status \"In Annotation\")",
+      "expected": "resolved automatically once issue #1129 reaches a terminal status",
       "severity": "warning",
-      "suggested_fix": "no action needed unless this snapshot should have its own issue"
+      "suggested_fix": "check issue #1129 to confirm whether this round has actually closed out"
     },
     {
       "check": "label_orphaned_ingest",
       "dataset": "exm-drosophila-flyliconn-matt-phDye20-Gel12-OpticLobe-32x",
       "path": "exm-drosophila-flyliconn-matt-phDye20-Gel12-OpticLobe-32x/crop-001_fullvol.zarr/labels/manual_gt-cell-snap_11132026",
-      "field": "untracked_snapshot",
-      "actual": "no mia_annotation issue references this label",
-      "expected": "expected for a superseded snapshot in a weekly-export series (informational)",
+      "field": "snapshot_tracked_by_umbrella",
+      "actual": "part of the round tracked by mia_annotation issue #1129 (status \"In Annotation\")",
+      "expected": "resolved automatically once issue #1129 reaches a terminal status",
       "severity": "warning",
-      "suggested_fix": "no action needed unless this snapshot should have its own issue"
+      "suggested_fix": "check issue #1129 to confirm whether this round has actually closed out"
     },
     {
       "check": "label_orphaned_ingest",
       "dataset": "exm-drosophila-rubinlab-Valentina-iSIM-Hari-101626",
       "path": "exm-drosophila-rubinlab-Valentina-iSIM-Hari-101626/crop-001_16X_fullvol.zarr/labels/manual_gt-cell-snap_10162026",
-      "field": "untracked_snapshot",
-      "actual": "no mia_annotation issue references this label",
-      "expected": "expected for a superseded snapshot in a weekly-export series (informational)",
+      "field": "snapshot_tracked_by_umbrella",
+      "actual": "part of the round tracked by mia_annotation issue #31 (status \"In Annotation\")",
+      "expected": "resolved automatically once issue #31 reaches a terminal status",
       "severity": "warning",
-      "suggested_fix": "no action needed unless this snapshot should have its own issue"
+      "suggested_fix": "check issue #31 to confirm whether this round has actually closed out"
     },
     {
       "check": "label_orphaned_ingest",
       "dataset": "exm-drosophila-rubinlab-Valentina-iSIM-Hari-101626",
       "path": "exm-drosophila-rubinlab-Valentina-iSIM-Hari-101626/crop-001_16X_fullvol.zarr/labels/manual_gt-cell-snap_11132026",
-      "field": "untracked_snapshot",
-      "actual": "no mia_annotation issue references this label",
-      "expected": "expected for a superseded snapshot in a weekly-export series (informational)",
+      "field": "snapshot_tracked_by_umbrella",
+      "actual": "part of the round tracked by mia_annotation issue #31 (status \"In Annotation\")",
+      "expected": "resolved automatically once issue #31 reaches a terminal status",
       "severity": "warning",
-      "suggested_fix": "no action needed unless this snapshot should have its own issue"
+      "suggested_fix": "check issue #31 to confirm whether this round has actually closed out"
     },
     {
       "check": "label_orphaned_ingest",
       "dataset": "exm-drosophila-rubinlab-Valentina-iSIM-Hari-101626",
       "path": "exm-drosophila-rubinlab-Valentina-iSIM-Hari-101626/crop-001_16X_fullvol.zarr/labels/manual_gt-cell-snap_11202026",
-      "field": "untracked_snapshot",
-      "actual": "no mia_annotation issue references this label",
-      "expected": "expected for a superseded snapshot in a weekly-export series (informational)",
+      "field": "snapshot_tracked_by_umbrella",
+      "actual": "part of the round tracked by mia_annotation issue #31 (status \"In Annotation\")",
+      "expected": "resolved automatically once issue #31 reaches a terminal status",
       "severity": "warning",
-      "suggested_fix": "no action needed unless this snapshot should have its own issue"
+      "suggested_fix": "check issue #31 to confirm whether this round has actually closed out"
     },
     {
       "check": "label_orphaned_ingest",
@@ -241,76 +241,6 @@
       "expected": "resolved automatically once issue #34 reaches a terminal status",
       "severity": "warning",
       "suggested_fix": "check issue #34 to confirm whether this round has actually closed out"
-    },
-    {
-      "check": "label_orphaned_ingest",
-      "dataset": "lm-zebrafish-Betzig-mosaic-20251001_20250324_mem-histone_fish1_72hpf_roi1",
-      "path": "lm-zebrafish-Betzig-mosaic-20251001_20250324_mem-histone_fish1_72hpf_roi1/crop-001_000x_000y_000z_96t_2c.zarr/labels/proofread-cell-t5_snapshot_11032026",
-      "field": "untracked_snapshot",
-      "actual": "no mia_annotation issue references this label",
-      "expected": "expected for a superseded snapshot in a weekly-export series (informational)",
-      "severity": "warning",
-      "suggested_fix": "no action needed unless this snapshot should have its own issue"
-    },
-    {
-      "check": "label_orphaned_ingest",
-      "dataset": "lm-zebrafish-Betzig-mosaic-example_annotations_Thayer",
-      "path": "lm-zebrafish-Betzig-mosaic-example_annotations_Thayer/crop-001_dsr_timeseries_48t_1c.zarr/labels/cellpose_t10_denseEX_pp",
-      "field": "untracked_snapshot",
-      "actual": "no mia_annotation issue references this label",
-      "expected": "expected for a superseded snapshot in a weekly-export series (informational)",
-      "severity": "warning",
-      "suggested_fix": "no action needed unless this snapshot should have its own issue"
-    },
-    {
-      "check": "label_orphaned_ingest",
-      "dataset": "lm-zebrafish-Betzig-mosaic-example_annotations_Thayer",
-      "path": "lm-zebrafish-Betzig-mosaic-example_annotations_Thayer/crop-001_dsr_timeseries_48t_1c.zarr/labels/cellpose_t25_denseEX_pp",
-      "field": "untracked_snapshot",
-      "actual": "no mia_annotation issue references this label",
-      "expected": "expected for a superseded snapshot in a weekly-export series (informational)",
-      "severity": "warning",
-      "suggested_fix": "no action needed unless this snapshot should have its own issue"
-    },
-    {
-      "check": "label_orphaned_ingest",
-      "dataset": "lm-zebrafish-Betzig-mosaic-example_annotations_Thayer",
-      "path": "lm-zebrafish-Betzig-mosaic-example_annotations_Thayer/crop-001_dsr_timeseries_48t_1c.zarr/labels/cellpose_t40_denseEX_pp",
-      "field": "untracked_snapshot",
-      "actual": "no mia_annotation issue references this label",
-      "expected": "expected for a superseded snapshot in a weekly-export series (informational)",
-      "severity": "warning",
-      "suggested_fix": "no action needed unless this snapshot should have its own issue"
-    },
-    {
-      "check": "label_orphaned_ingest",
-      "dataset": "lm-zebrafish-Betzig-mosaic-example_annotations_Thayer",
-      "path": "lm-zebrafish-Betzig-mosaic-example_annotations_Thayer/crop-001_dsr_timeseries_48t_1c.zarr/labels/postprocessed_labels_t01",
-      "field": "untracked_snapshot",
-      "actual": "no mia_annotation issue references this label",
-      "expected": "expected for a superseded snapshot in a weekly-export series (informational)",
-      "severity": "warning",
-      "suggested_fix": "no action needed unless this snapshot should have its own issue"
-    },
-    {
-      "check": "label_orphaned_ingest",
-      "dataset": "lm-zebrafish-Betzig-mosaic-example_annotations_Thayer",
-      "path": "lm-zebrafish-Betzig-mosaic-example_annotations_Thayer/crop-001_dsr_timeseries_48t_1c.zarr/labels/t10_y151x870_variability_alannah",
-      "field": "untracked_snapshot",
-      "actual": "no mia_annotation issue references this label",
-      "expected": "expected for a superseded snapshot in a weekly-export series (informational)",
-      "severity": "warning",
-      "suggested_fix": "no action needed unless this snapshot should have its own issue"
-    },
-    {
-      "check": "label_orphaned_ingest",
-      "dataset": "lm-zebrafish-Betzig-mosaic-example_annotations_Thayer",
-      "path": "lm-zebrafish-Betzig-mosaic-example_annotations_Thayer/crop-001_dsr_timeseries_48t_1c.zarr/labels/t10_y151x870_variability_diana",
-      "field": "untracked_snapshot",
-      "actual": "no mia_annotation issue references this label",
-      "expected": "expected for a superseded snapshot in a weekly-export series (informational)",
-      "severity": "warning",
-      "suggested_fix": "no action needed unless this snapshot should have its own issue"
     }
   ]
 }
