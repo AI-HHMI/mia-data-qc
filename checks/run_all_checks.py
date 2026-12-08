@@ -37,6 +37,7 @@ SHALLOW_CHECKS = [
     "bbox_sanity.py",
     "chunk_shard_sanity.py",
     "license_fields.py",
+    "sharing_fields.py",
     "multitc_naming.py",
     "parent_raw_validity.py",
     "channel_index_consistency.py",
