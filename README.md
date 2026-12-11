@@ -65,7 +65,7 @@ the dashboard uses too).
 | `metadata_completeness.py` | Every label's zarr.json has all 12 required metadata fields present (label_class, segmentation_type, provenance, proofreading_status, coverage, bbox, source, created, parent_raw, dataset, publication, notes) |
 | `voxel_size.py` | Raw's voxel size isn't a placeholder; each label's voxel size aligns with raw's pyramid |
 | `license_fields.py` | Every crop has a `license` field present on both its root `zarr.json` and `raw/zarr.json` |
-| `sharing_fields.py` | Every crop's `sharing` degree (public, shareable, pre-training-only, hold-until-paper, not-asked) is valid and the same on root and raw; a missing key is a warning (counts as not-asked), an expired hold is a warning |
+| `sharing_fields.py` | A crop marked not shareable has a valid `sharing` block `{contact, email, issue}` on root and raw, the same on both; a crop without the key is normal (not marked). The old five-degree keys (status, until, recorded) are errors. |
 | `freshness.py` | A label's creation date is valid, and when multiple versions of the same label exist, the one marked "current" really is the newest |
 
 ### Board vs. disk (`mia_annotation` / `mia_pretraining`)

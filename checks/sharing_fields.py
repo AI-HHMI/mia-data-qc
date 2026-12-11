@@ -1,15 +1,12 @@
 #!/usr/bin/env python3
-"""Check: the `sharing` degree of every crop (Diyi, Dec 8 2026). Five values, one per way a contributed dataset may be used or shown:
-public, shareable, pre-training-only, hold-until-paper, not-asked. The key sits next to `license` on the crop's root `zarr.json` and on `raw/zarr.json`.
+"""Check: the `sharing` block of a crop (simplified Dec 11 2026, Jakob's 1-1). A crop is marked only when its dataset is KNOWN not shareable for publication; the block is
+{"contact", "email" (optional), "issue"} and sits next to `license` on the crop's root `zarr.json` and on `raw/zarr.json`. A crop without the key is normal (it is not marked).
 
 Findings:
-  sharing_invalid   error    a value that is not an object, a status outside the five, an unknown key, a bad `until`, or a hold without an `until`
-  sharing_mismatch  error    the root and the raw disagree on the status
-  sharing_expired   warning  a hold whose `until` date has passed: ask the contributor again and update the record
-  sharing_missing   warning  no `sharing` key (every older crop): it counts as `not-asked`, so it is NOT free to show or release; set it when the contributor answers
+  sharing_invalid   error    not an object, a key other than contact, email, issue (the old five degrees: status, until, recorded), no contact, a bad email, or an issue that is not `owner/repo#N`
+  sharing_mismatch  error    only one of root and raw has the block, or they differ
 
-A missing key is a warning, not an error, because the collection was not backfilled (about 840 crops): the default meaning is "treat as not shareable". The board field and the
-repository label are compared with this metadata by a separate, GitHub-reading check (not here: this check reads files only).
+The repository label `Sharing: NO` on the issues is compared with this metadata by a separate, GitHub-reading check (not here: this check reads files only).
 """
 from __future__ import annotations
 
@@ -25,39 +22,23 @@ from common.vocab import NON_DATASET_DIRS
 from common.zarr_meta import group_exists, read_group_attrs
 
 CHECK_NAME = "sharing_fields"
-STATUSES = ("public", "shareable", "pre-training-only", "hold-until-paper", "not-asked")
-KEYS = {"status", "until", "contact", "recorded", "issue"}
+KEYS = {"contact", "email", "issue"}
+_ISSUE = re.compile(r"[\w.-]+/[\w.-]+#\d+")
 
 
 def problems(b) -> list[str]:
     if not isinstance(b, dict):
         return ["sharing is not an object"]
     out = []
-    if b.get("status") not in STATUSES:
-        out.append(f"status {b.get('status')!r} is not one of {', '.join(STATUSES)}")
     if set(b) - KEYS:
-        out.append(f"unknown keys {sorted(set(b) - KEYS)}")
-    if b.get("until") not in (None, "") and not re.fullmatch(r"\d{4}-\d{2}(-\d{2})?", str(b["until"])):
-        out.append(f"until {b['until']!r} is not YYYY-MM or YYYY-MM-DD")
-    if b.get("status") == "hold-until-paper" and not b.get("until"):
-        out.append("a hold needs an `until` (the latest date it is expected to end)")
+        out.append(f"unknown keys {sorted(set(b) - KEYS)} (only contact, email, issue)")
+    if not str(b.get("contact") or "").strip():
+        out.append("a contact is needed")
+    if b.get("email") not in (None, "") and not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", str(b["email"])):
+        out.append(f"email {b['email']!r} is not an address")
+    if not _ISSUE.fullmatch(str(b.get("issue") or "")):
+        out.append(f"issue {b.get('issue')!r} is not `owner/repo#N`")
     return out
-
-
-def _expired(b, today: datetime.date) -> bool:
-    if not isinstance(b, dict) or b.get("status") != "hold-until-paper" or not b.get("until"):
-        return False
-    m = re.fullmatch(r"(\d{4})-(\d{2})(?:-(\d{2}))?", str(b["until"]))
-    if not m:
-        return False
-    y, mo, d = int(m.group(1)), int(m.group(2)), m.group(3)
-    if d is None:                                                    # a month: it ends with that month
-        y, mo = (y + 1, 1) if mo == 12 else (y, mo + 1)
-        return today >= datetime.date(y, mo, 1)
-    try:
-        return today > datetime.date(y, mo, int(d))
-    except ValueError:
-        return False
 
 
 def _finding(rel, dataset, field, actual, expected, severity, fix):
@@ -65,7 +46,6 @@ def _finding(rel, dataset, field, actual, expected, severity, fix):
 
 
 def check_crop(crop_dir: Path, root: Path, dataset: str, today: datetime.date | None = None) -> list[dict]:
-    today = today or datetime.date.today()
     findings, seen = [], {}
     for label, d in (("root", crop_dir), ("raw", crop_dir / "raw")):
         if not group_exists(d):
@@ -74,22 +54,15 @@ def check_crop(crop_dir: Path, root: Path, dataset: str, today: datetime.date | 
         if attrs is None:
             continue
         rel = str(d.relative_to(root))
+        seen[label] = attrs.get("sharing")
         if "sharing" not in attrs:
-            findings.append(_finding(rel, dataset, "sharing_missing", "missing", "a `sharing` object next to `license`", "warning",
-                                     "none needed: it counts as `not-asked`; set the degree when the contributor answers (tools/patch_sharing.py)"))
             continue
-        b = attrs["sharing"]
-        bad = problems(b)
+        bad = problems(attrs["sharing"])
         if bad:
-            findings.append(_finding(rel, dataset, "sharing_invalid", "; ".join(bad), "a valid sharing object", "error", "fix the `sharing` object of this file"))
-            continue
-        seen[label] = b["status"]
-        if _expired(b, today):
-            findings.append(_finding(rel, dataset, "sharing_expired", f"hold until {b['until']} has passed", "a current degree", "warning",
-                                     "ask the contributor whether the paper is out, then update the record, the metadata, the label and the board field"))
-    if len(set(seen.values())) > 1:
-        findings.append(_finding(str(crop_dir.relative_to(root)), dataset, "sharing_mismatch", f"root {seen.get('root')} vs raw {seen.get('raw')}", "the same status on root and raw",
-                                 "error", "set the same degree on both files (tools/patch_sharing.py)"))
+            findings.append(_finding(rel, dataset, "sharing_invalid", "; ".join(bad), "{contact, email, issue}", "error", "rewrite the `sharing` object of this file (tools/patch_sharing.py)"))
+    if len(seen) == 2 and seen["root"] != seen["raw"]:
+        findings.append(_finding(str(crop_dir.relative_to(root)), dataset, "sharing_mismatch", f"root {seen['root']} vs raw {seen['raw']}", "the same block on root and raw", "error",
+                                 "set the same block on both files (tools/patch_sharing.py)"))
     return findings
 
 
