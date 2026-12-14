@@ -24,7 +24,10 @@ Six distinct outcomes, flagged separately so each can be handled differently:
   naming pattern -- `{...}snap(shot)?_MMDDYYYY` at the end of the name, an
   optional model/tool token (e.g. `LSD`, `cellpose`) and either spelling of
   snap(shot) both allowed, generalized Oct 21 2026 so a future model name
-  doesn't need its own regex -- with no dedicated issue. Likely intentional
+  doesn't need its own regex, plus an optional trailing `_halfX`/`_bboxN`
+  split-export suffix (`_halfA`/`_halfB` found Dec 7 2026, `_bbox1`/`_bbox2`/
+  `_bbox3` found Dec 12 2026 -- a crop annotated as multiple separate boxes
+  each gets its own weekly snapshot) -- with no dedicated issue. Likely intentional
   (only the current/final snapshot in a weekly export series, or a one-off
   "let me look at progress" export of an in-progress pipeline, gets tracked),
   lower urgency, flagged for visibility only. The same bucket also catches
@@ -132,7 +135,7 @@ def _is_float_label(label_dir: Path) -> bool:
     if meta is None:
         return False
     return meta.get("dtype") in FLOAT_DTYPES
-_SNAPSHOT_RE = re.compile(r"[-_](?:[A-Za-z0-9]+_)*snap(?:shot)?_\d{8}(?:_half\w+)?$")
+_SNAPSHOT_RE = re.compile(r"[-_](?:[A-Za-z0-9]+_)*snap(?:shot)?_\d{8}(?:_(?:half|bbox)\w*)?$")
 _ASSESSMENT_RE = re.compile(r"[-_]assessment_\w+$")
 _CROP_TOKEN_RE = re.compile(r"crop-\d{3}")
 _FINAL_RE = re.compile(r"(?:-final|_postproofread)$")
