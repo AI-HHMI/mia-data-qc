@@ -50,6 +50,7 @@ SHALLOW_CHECKS = [
     "dataset_orphaned_ingest.py",
     "dataset_crop_coverage.py",
     "label_grid_offset.py",
+    "pyramid_level_translations.py",
     "label_manifest_consistency.py",
     "zarr_json_sanity.py",
 ]
