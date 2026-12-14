@@ -135,7 +135,7 @@ def _is_float_label(label_dir: Path) -> bool:
     if meta is None:
         return False
     return meta.get("dtype") in FLOAT_DTYPES
-_SNAPSHOT_RE = re.compile(r"[-_](?:[A-Za-z0-9]+_)*snap(?:shot)?_\d{8}(?:_(?:half|bbox)\w*)?$")
+_SNAPSHOT_RE = re.compile(r"[-_](?:[A-Za-z0-9]+_)*snap(?:shot)?_\d{8}(?:_(?P<split>(?:half|bbox)\w*))?$")
 _ASSESSMENT_RE = re.compile(r"[-_]assessment_\w+$")
 _CROP_TOKEN_RE = re.compile(r"crop-\d{3}")
 _FINAL_RE = re.compile(r"(?:-final|_postproofread)$")
@@ -156,15 +156,36 @@ _FINAL_RE = re.compile(r"(?:-final|_postproofread)$")
 # round has actually closed out), just no longer misleadingly worded as
 # untracked. Every future untracked_snapshot finding should get the same
 # one-time investigation, then an entry added here.
+#
+# Dec 14 2026: some datasets run *two independent* rounds over different
+# regions of the same crop at once (e.g. a `_bbox1` round and a separate
+# `_bbox2` round), each with its own issue -- one dataset-wide issue number
+# can't represent that. A registry value may instead be a dict keyed by the
+# label's own split suffix (`_SNAPSHOT_RE`'s `split` group, e.g. "bbox1",
+# "bbox2", "halfA") mapping to that specific round's issue number.
 UMBRELLA_ISSUE_REGISTRY = {
     "exm-mouse-liconn-DG-20250809_ExPID19-02_2ndGel_C5_Atto488_40XW_002": 33,
-    "exm-mouse-liconn-hippocampus-202507013_ExPID10-02_2percentAA_S2_Atto488_40XW_004": 34,
+    # Half B split off into its own issue #1427 Dec 10 2026 ("this is the
+    # issue for half B of #34, created so that each half can be followed on
+    # its own") -- #34 keeps half A and any pre-split (no-suffix) label.
+    "exm-mouse-liconn-hippocampus-202507013_ExPID10-02_2percentAA_S2_Atto488_40XW_004": {
+        None: 34, "halfA": 34, "halfB": 1427,
+    },
     "exm-mouse-liconn-cortex-20250822_ExPID09_2ndGel_30percentSucrose-Glycerol_40XW_003": 35,
     "exm-drosophila-flyliconn-FlyID26-20260221_2ndgel_S4_B1_40XW002": 1276,
     "exm-drosophila-flyliconn-FlyID49-mirrorscope-central-20260702": 27,
-    "exm-drosophila-flyliconn-matt-PPS-261015-002-OpticLobe-30x": 1141,
+    # #1141 is box 1 (pre-split, no suffix on its own title yet); #1412/#1428
+    # are the separately-tracked bbox2/bbox3 rounds (confirmed via their own
+    # ingestion comments, not just title text -- Dec 2026's "one issue, one
+    # bbox" reorg announcement's box numbering didn't match the real titles).
+    "exm-drosophila-flyliconn-matt-PPS-261015-002-OpticLobe-30x": {
+        None: 1141, "bbox1": 1141, "bbox2": 1412, "bbox3": 1428,
+    },
     "exm-drosophila-flyliconn-matt-phDye20-Gel12-OpticLobe-32x": 1129,
     "exm-drosophila-rubinlab-Valentina-iSIM-Hari-101626": 31,
+    "exm-drosophila-rubinlab-Valentina-multiviewSIM-101926": {"bbox1": 1403, "bbox2": 1429},
+    "exm-mouse-liconn-RID19-retina-confocal": {"bbox1": 1413, "bbox2": 1430},
+    "exm-drosophila-flyliconn-FlyID69-2ndgel-S9-40XW001-20261024": 1277,
     "exm-drosophila-flyliconn-FlyID49-2ndgel-BIS-40XW002-20260625": 26,
 }
 
@@ -270,11 +291,20 @@ def check_labels(canonical: dict, terminal_titles: set, format_mismatch_keys: se
         rel = str(label_dir.relative_to(root))
         attrs = read_group_attrs(label_dir)
         is_legacy = attrs is not None and attrs.get("legacy_naming")
-        is_informal = _SNAPSHOT_RE.search(title) or _ASSESSMENT_RE.search(title) or is_legacy
+        snapshot_match = _SNAPSHOT_RE.search(title)
+        is_informal = snapshot_match or _ASSESSMENT_RE.search(title) or is_legacy
         if is_informal and _has_matching_final(label_dir):
             continue  # a -final sibling already covers this exact region -- genuinely done, not even worth a warning
 
-        umbrella_number = UMBRELLA_ISSUE_REGISTRY.get(dataset_name)
+        registry_entry = UMBRELLA_ISSUE_REGISTRY.get(dataset_name)
+        if isinstance(registry_entry, dict):
+            # Two+ independent rounds on this dataset -- resolve by the
+            # label's own split suffix (e.g. "bbox1" vs "bbox2"), not the
+            # dataset alone.
+            split = snapshot_match.group("split") if snapshot_match else None
+            umbrella_number = registry_entry.get(split)
+        else:
+            umbrella_number = registry_entry
         umbrella_item = items_by_number.get(umbrella_number) if umbrella_number else None
         if is_informal and umbrella_item is not None:
             if umbrella_item.get("status") in TERMINAL_STATUSES:
